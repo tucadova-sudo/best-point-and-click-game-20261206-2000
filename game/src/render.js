@@ -404,6 +404,19 @@ export function createRenderer(canvas) {
   }
 
   function drawHotspotHints(state) {
+    // Every hotspot carries a faint pulsing shimmer, so the scene always reads
+    // as usable at a glance; the hovered/focused one gets the bright outline.
+    if (state.screen === SCREEN_PLAY || state.screen === SCREEN_WIN) {
+      const pulse = 0.22 + 0.12 * Math.sin(state.step / 22);
+      ctx.strokeStyle = `rgba(255,216,96,${pulse.toFixed(3)})`;
+      ctx.lineWidth = 2;
+      ctx.setLineDash([6, 8]);
+      for (const id of Object.keys(HOTSPOTS)) {
+        const r = HOTSPOTS[id];
+        ctx.strokeRect(r.x - 4, r.y - 4, r.w + 8, r.h + 8);
+      }
+      ctx.setLineDash([]);
+    }
     const active = state.hover || state.focus;
     if (!active || state.screen !== SCREEN_PLAY) return;
     const r = HOTSPOTS[active];
